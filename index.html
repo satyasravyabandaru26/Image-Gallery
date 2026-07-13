@@ -1,0 +1,2635 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Gallery — Curated Collection</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0a;
+        --bg-elevated: #141414;
+        --bg-glass: rgba(20, 20, 20, 0.7);
+        --fg: #f2ede4;
+        --fg-dim: #c4bfb4;
+        --fg-muted: #6b665c;
+        --accent: #c9982e;
+        --accent-light: #e4b84a;
+        --accent-glow: rgba(201, 152, 46, 0.15);
+        --red: #d94040;
+        --green: #3dbd6f;
+        --border: #1f1f1f;
+        --border-light: #2c2c2c;
+        --radius: 12px;
+        --radius-lg: 18px;
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --transition: 0.4s var(--ease-out);
+      }
+
+      [data-theme="light"] {
+        --bg: #f5f2ec;
+        --bg-elevated: #ffffff;
+        --bg-glass: rgba(255, 255, 255, 0.75);
+        --fg: #1a1814;
+        --fg-dim: #4a453c;
+        --fg-muted: #8a8578;
+        --accent: #b5851f;
+        --accent-light: #d4a030;
+        --accent-glow: rgba(181, 133, 31, 0.1);
+        --border: #e0dcd4;
+        --border-light: #ebe7df;
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        min-height: 100vh;
+        overflow-x: hidden;
+        line-height: 1.6;
+        transition:
+          background 0.6s ease,
+          color 0.6s ease;
+      }
+
+      /* ========== Animated Background Canvas ========== */
+      #bgCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* ========== Floating Orbs ========== */
+      .orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+        transition: opacity 0.6s ease;
+      }
+      [data-theme="light"] .orb {
+        opacity: 0.2;
+      }
+
+      .orb-1 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(201, 152, 46, 0.12),
+          transparent 70%
+        );
+        top: -10%;
+        left: -5%;
+        animation: orbFloat1 22s ease-in-out infinite alternate;
+      }
+      .orb-2 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(
+          circle,
+          rgba(201, 152, 46, 0.08),
+          transparent 70%
+        );
+        bottom: -10%;
+        right: -8%;
+        animation: orbFloat2 28s ease-in-out infinite alternate;
+      }
+      .orb-3 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(61, 189, 111, 0.06),
+          transparent 70%
+        );
+        top: 40%;
+        left: 50%;
+        animation: orbFloat3 18s ease-in-out infinite alternate;
+      }
+
+      @keyframes orbFloat1 {
+        0% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(100px, 60px) scale(1.2);
+        }
+      }
+      @keyframes orbFloat2 {
+        0% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(-80px, -50px) scale(1.15);
+        }
+      }
+      @keyframes orbFloat3 {
+        0% {
+          transform: translate(0, 0) scale(0.9);
+        }
+        100% {
+          transform: translate(-60px, 80px) scale(1.1);
+        }
+      }
+
+      /* ========== Grain Overlay ========== */
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        background-repeat: repeat;
+        background-size: 256px 256px;
+      }
+
+      /* ========== Page Loader ========== */
+      .page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 24px;
+        transition:
+          opacity 0.6s ease,
+          visibility 0.6s ease;
+      }
+      .page-loader.done {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .loader-bar {
+        width: 200px;
+        height: 2px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .loader-bar-inner {
+        width: 0%;
+        height: 100%;
+        background: var(--accent);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+      }
+      .loader-text {
+        font-size: 0.7rem;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--fg-muted);
+        font-weight: 500;
+      }
+
+      /* ========== Header ========== */
+      header {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 70px 24px 0;
+      }
+
+      .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .header-line {
+        width: 50px;
+        height: 1px;
+        background: linear-gradient(to right, transparent, var(--accent));
+      }
+      .header-line:last-child {
+        background: linear-gradient(to left, transparent, var(--accent));
+      }
+
+      .header-tag {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      header h1 {
+        font-family: "Playfair Display", serif;
+        font-weight: 900;
+        font-size: clamp(2.8rem, 7vw, 5.5rem);
+        line-height: 1.05;
+        color: var(--fg);
+        margin-bottom: 18px;
+        opacity: 0;
+        transform: translateY(30px);
+        animation: heroIn 1s 0.3s var(--ease-out) forwards;
+      }
+
+      header h1 span {
+        color: var(--accent);
+      }
+
+      header .subtitle {
+        font-size: 1.05rem;
+        color: var(--fg-muted);
+        max-width: 540px;
+        margin: 0 auto 36px;
+        font-weight: 300;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: heroIn 1s 0.5s var(--ease-out) forwards;
+      }
+
+      @keyframes heroIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ========== Stats Bar ========== */
+      .stats-bar {
+        display: flex;
+        justify-content: center;
+        gap: 48px;
+        padding: 28px 24px 0;
+        opacity: 0;
+        animation: heroIn 1s 0.7s var(--ease-out) forwards;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-number {
+        font-family: "Playfair Display", serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--fg);
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 0.68rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--fg-muted);
+        margin-top: 6px;
+        font-weight: 500;
+      }
+
+      .stat-divider {
+        width: 1px;
+        background: var(--border-light);
+        align-self: stretch;
+      }
+
+      /* ========== Toolbar ========== */
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--bg-glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 24px;
+        transition:
+          background 0.6s ease,
+          border-color 0.6s ease;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: heroIn 0.8s 0.9s var(--ease-out) forwards;
+      }
+
+      .toolbar-inner {
+        max-width: 1380px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      /* Search */
+      .search-box {
+        position: relative;
+        flex: 1;
+        min-width: 180px;
+        max-width: 320px;
+      }
+
+      .search-box i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--fg-muted);
+        font-size: 0.85rem;
+        transition: color 0.3s ease;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 10px 14px 10px 40px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-light);
+        border-radius: 50px;
+        color: var(--fg);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.85rem;
+        outline: none;
+        transition:
+          border-color 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+
+      .search-box input::placeholder {
+        color: var(--fg-muted);
+      }
+      .search-box input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+      }
+      .search-box input:focus + i,
+      .search-box input:focus ~ i {
+        color: var(--accent);
+      }
+
+      /* Filter Buttons */
+      .filter-group {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        flex: 1;
+        justify-content: center;
+      }
+
+      .filter-btn {
+        background: transparent;
+        border: 1px solid var(--border-light);
+        color: var(--fg-muted);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 8px 18px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.35s var(--ease-out);
+        position: relative;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .filter-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s var(--ease-out);
+        z-index: -1;
+        border-radius: 50px;
+      }
+
+      .filter-btn:hover {
+        border-color: var(--accent);
+        color: var(--fg);
+      }
+      .filter-btn.active {
+        border-color: var(--accent);
+        color: #0e0e0e;
+        font-weight: 600;
+      }
+      .filter-btn.active::before {
+        transform: scaleX(1);
+      }
+
+      /* Tool Buttons */
+      .tool-btns {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .tool-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid var(--border-light);
+        background: transparent;
+        color: var(--fg-muted);
+        font-size: 0.85rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .tool-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-glow);
+      }
+
+      .tool-btn.active {
+        background: var(--accent);
+        color: #0e0e0e;
+        border-color: var(--accent);
+      }
+
+      .tool-btn .badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--red);
+        color: #fff;
+        font-size: 0.55rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: scale(0);
+        transition: transform 0.3s var(--ease-spring);
+      }
+
+      .tool-btn .badge.visible {
+        transform: scale(1);
+      }
+
+      /* Sort Dropdown */
+      .sort-select {
+        padding: 8px 32px 8px 14px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        color: var(--fg);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.78rem;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b665c' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        transition: border-color 0.3s ease;
+      }
+
+      .sort-select:focus {
+        border-color: var(--accent);
+      }
+
+      /* ========== Gallery ========== */
+      .gallery-container {
+        position: relative;
+        z-index: 2;
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 32px 24px 40px;
+      }
+
+      /* Grid View */
+      .gallery-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(4, 1fr);
+        grid-auto-rows: 240px;
+      }
+
+      .gallery-grid.view-3 {
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 280px;
+      }
+
+      .gallery-grid.view-2 {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 320px;
+      }
+
+      /* Span classes for masonry effect */
+      .gallery-item.span-tall {
+        grid-row: span 2;
+      }
+      .gallery-item.span-wide {
+        grid-column: span 2;
+      }
+      .gallery-item.span-big {
+        grid-row: span 2;
+        grid-column: span 2;
+      }
+
+      /* List View */
+      .gallery-grid.view-list {
+        grid-template-columns: 1fr;
+        grid-auto-rows: auto;
+      }
+
+      .gallery-grid.view-list .gallery-item {
+        aspect-ratio: auto;
+        height: 120px;
+        display: flex;
+        flex-direction: row;
+      }
+
+      .gallery-grid.view-list .gallery-item img {
+        width: 200px;
+        height: 100%;
+        flex-shrink: 0;
+      }
+
+      .gallery-grid.view-list .item-meta {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+        padding: 16px 24px;
+        gap: 4px;
+        flex: 1;
+      }
+
+      .gallery-grid.view-list .item-meta .meta-cat {
+        font-size: 0.6rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .gallery-grid.view-list .item-meta .meta-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--fg);
+      }
+
+      .gallery-grid.view-list .item-meta .meta-desc {
+        font-size: 0.8rem;
+        color: var(--fg-muted);
+        font-weight: 300;
+      }
+
+      .gallery-grid.view-list .item-meta .meta-bottom {
+        display: flex;
+        gap: 16px;
+        margin-top: 8px;
+        font-size: 0.75rem;
+        color: var(--fg-muted);
+      }
+
+      .gallery-grid.view-list .item-meta .meta-bottom i {
+        color: var(--accent);
+        margin-right: 4px;
+      }
+
+      /* ========== Gallery Item ========== */
+      .gallery-item {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        cursor: pointer;
+        background: var(--bg-elevated);
+        transition:
+          transform 0.5s var(--ease-out),
+          opacity 0.5s ease,
+          box-shadow 0.5s ease;
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .gallery-item.hide {
+        opacity: 0;
+        transform: scale(0.88);
+        pointer-events: none;
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+
+      .gallery-item:hover {
+        transform: translateY(-5px) scale(1.01);
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.45),
+          0 0 0 1px rgba(201, 152, 46, 0.12);
+        z-index: 5;
+      }
+
+      .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition:
+          transform 0.6s var(--ease-out),
+          filter 0.5s ease;
+      }
+
+      .gallery-item:hover img {
+        transform: scale(1.06);
+        filter: brightness(0.6) saturate(0.8);
+      }
+
+      /* Skeleton Loading */
+      .gallery-item.skeleton img {
+        opacity: 0;
+      }
+      .gallery-item.skeleton::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          var(--bg-elevated) 25%,
+          var(--border-light) 50%,
+          var(--bg-elevated) 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s ease infinite;
+        border-radius: var(--radius);
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      /* Item Overlay */
+      .item-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 16px;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        background: linear-gradient(
+          to top,
+          rgba(0, 0, 0, 0.8) 0%,
+          rgba(0, 0, 0, 0.1) 40%,
+          transparent 70%
+        );
+        z-index: 2;
+      }
+
+      .gallery-item:hover .item-overlay {
+        opacity: 1;
+      }
+
+      .item-overlay .top-row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .item-overlay .bottom-row {
+        transform: translateY(8px);
+        transition: transform 0.5s var(--ease-out);
+      }
+
+      .gallery-item:hover .item-overlay .bottom-row {
+        transform: translateY(0);
+      }
+
+      .overlay-cat {
+        font-size: 0.58rem;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .overlay-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      .overlay-expand {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.4);
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0e0e0e;
+        font-size: 1rem;
+        opacity: 0;
+        transition: all 0.4s 0.08s var(--ease-spring);
+        z-index: 3;
+      }
+
+      .gallery-item:hover .overlay-expand {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      /* Mini action buttons on hover */
+      .mini-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(8px);
+        color: #fff;
+        font-size: 0.8rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        transform: translateY(-6px);
+        opacity: 0;
+      }
+
+      .gallery-item:hover .mini-btn {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .gallery-item:hover .mini-btn:nth-child(2) {
+        transition-delay: 0.05s;
+      }
+      .gallery-item:hover .mini-btn:nth-child(3) {
+        transition-delay: 0.1s;
+      }
+
+      .mini-btn:hover {
+        background: var(--accent);
+        color: #0e0e0e;
+        transform: translateY(0) scale(1.15) !important;
+      }
+      .mini-btn.liked {
+        background: var(--red);
+        color: #fff;
+      }
+      .mini-btn.liked:hover {
+        background: var(--red);
+        transform: translateY(0) scale(1.15) !important;
+      }
+
+      .item-meta {
+        display: none;
+      }
+
+      /* ========== Gallery Info Bar ========== */
+      .gallery-info-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 0 0;
+        font-size: 0.82rem;
+        color: var(--fg-muted);
+        font-weight: 300;
+      }
+
+      .gallery-info-bar strong {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .shortcuts-hint {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.72rem;
+        color: var(--fg-muted);
+      }
+
+      .kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px 8px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-light);
+        border-radius: 5px;
+        font-size: 0.65rem;
+        font-family: "DM Sans", sans-serif;
+        color: var(--fg-dim);
+        min-width: 22px;
+      }
+
+      /* ========== No Results ========== */
+      .no-results {
+        text-align: center;
+        padding: 80px 24px;
+        display: none;
+        grid-column: 1 / -1;
+      }
+
+      .no-results.show {
+        display: block;
+      }
+
+      .no-results i {
+        font-size: 3rem;
+        color: var(--fg-muted);
+        margin-bottom: 16px;
+        display: block;
+      }
+      .no-results h3 {
+        font-family: "Playfair Display", serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--fg);
+        margin-bottom: 8px;
+      }
+      .no-results p {
+        color: var(--fg-muted);
+        font-weight: 300;
+      }
+
+      /* ========== Lightbox ========== */
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.92);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.4s ease,
+          visibility 0.4s ease;
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+      }
+
+      .lightbox.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .lightbox-content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform: scale(0.92) translateY(20px);
+        transition: transform 0.5s var(--ease-spring);
+        width: 100%;
+        max-height: 100vh;
+        padding: 60px 80px 30px;
+      }
+
+      .lightbox.active .lightbox-content {
+        transform: scale(1) translateY(0);
+      }
+
+      .lb-img-wrapper {
+        position: relative;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+        line-height: 0;
+        cursor: grab;
+        max-width: 85vw;
+        max-height: 72vh;
+      }
+
+      .lb-img-wrapper:active {
+        cursor: grabbing;
+      }
+
+      .lb-img-wrapper img {
+        max-width: 85vw;
+        max-height: 72vh;
+        object-fit: contain;
+        display: block;
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      .lb-img-wrapper img.loading {
+        opacity: 0.2;
+      }
+
+      /* Lightbox Top Bar */
+      .lb-top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 80px;
+        height: 50px;
+        z-index: 10;
+      }
+
+      .lb-top-left {
+        display: flex;
+        gap: 6px;
+      }
+
+      .lb-action-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(8px);
+      }
+
+      .lb-action-btn:hover {
+        background: var(--accent);
+        color: #0e0e0e;
+        border-color: var(--accent);
+        transform: scale(1.08);
+      }
+
+      .lb-action-btn.liked {
+        background: var(--red);
+        color: #fff;
+        border-color: var(--red);
+      }
+      .lb-action-btn.liked:hover {
+        background: var(--red);
+        color: #fff;
+        transform: scale(1.08);
+      }
+
+      /* Lightbox Nav */
+      .lb-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.35s var(--ease-out);
+        backdrop-filter: blur(8px);
+        z-index: 10;
+      }
+
+      .lb-nav:hover {
+        background: var(--accent);
+        color: #0e0e0e;
+        border-color: var(--accent);
+        transform: translateY(-50%) scale(1.12);
+      }
+
+      .lb-nav.prev {
+        left: 16px;
+      }
+      .lb-nav.next {
+        right: 16px;
+      }
+
+      /* Lightbox Bottom Info */
+      .lb-bottom {
+        margin-top: 20px;
+        text-align: center;
+        max-width: 600px;
+      }
+
+      .lb-bottom .lb-cat {
+        font-size: 0.6rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .lb-bottom .lb-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        margin-top: 4px;
+      }
+
+      .lb-bottom .lb-desc {
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.5);
+        font-weight: 300;
+        margin-top: 6px;
+        font-style: italic;
+      }
+
+      .lb-bottom .lb-counter {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.35);
+        margin-top: 10px;
+        font-weight: 300;
+        letter-spacing: 1px;
+      }
+
+      /* Lightbox Thumbnails */
+      .lb-thumbs {
+        display: flex;
+        gap: 8px;
+        margin-top: 18px;
+        max-width: 85vw;
+        overflow-x: auto;
+        padding: 8px 4px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(201, 152, 46, 0.5) transparent;
+      }
+
+      .lb-thumbs::-webkit-scrollbar {
+        height: 3px;
+      }
+      .lb-thumbs::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .lb-thumbs::-webkit-scrollbar-thumb {
+        background: rgba(201, 152, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .lb-thumb {
+        width: 60px;
+        height: 44px;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+        opacity: 0.4;
+      }
+
+      .lb-thumb.active {
+        border-color: var(--accent);
+        opacity: 1;
+      }
+      .lb-thumb:hover {
+        opacity: 0.8;
+      }
+
+      .lb-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* ========== Zoom Indicator ========== */
+      .zoom-indicator {
+        position: absolute;
+        bottom: 16px;
+        right: 16px;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(8px);
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.7rem;
+        padding: 5px 12px;
+        border-radius: 20px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 5;
+      }
+
+      .zoom-indicator.show {
+        opacity: 1;
+      }
+
+      /* ========== Scroll To Top ========== */
+      .scroll-top {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 90;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid var(--border-light);
+        background: var(--bg-glass);
+        backdrop-filter: blur(12px);
+        color: var(--fg);
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.4s var(--ease-out);
+        pointer-events: none;
+      }
+
+      .scroll-top.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .scroll-top:hover {
+        background: var(--accent);
+        color: #0e0e0e;
+        border-color: var(--accent);
+        transform: translateY(-3px);
+      }
+
+      /* ========== Toast ========== */
+      .toast-container {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .toast-msg {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-light);
+        color: var(--fg);
+        padding: 10px 24px;
+        border-radius: 50px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        transform: translateY(16px) scale(0.95);
+        transition: all 0.4s var(--ease-spring);
+        pointer-events: auto;
+        white-space: nowrap;
+      }
+
+      .toast-msg.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      .toast-msg i {
+        margin-right: 8px;
+        color: var(--accent);
+      }
+
+      /* ========== Keyboard Shortcuts Modal ========== */
+      .shortcuts-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1500;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .shortcuts-modal.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .shortcuts-content {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-lg);
+        padding: 36px 40px;
+        max-width: 420px;
+        width: 90%;
+        transform: scale(0.9) translateY(20px);
+        transition: transform 0.4s var(--ease-spring);
+      }
+
+      .shortcuts-modal.active .shortcuts-content {
+        transform: scale(1) translateY(0);
+      }
+
+      .shortcuts-content h3 {
+        font-family: "Playfair Display", serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--fg);
+        margin-bottom: 20px;
+      }
+
+      .shortcut-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.85rem;
+        color: var(--fg-dim);
+      }
+
+      .shortcut-row:last-child {
+        border-bottom: none;
+      }
+      .shortcut-row .kbd {
+        font-size: 0.7rem;
+        padding: 3px 10px;
+      }
+
+      /* ========== Footer ========== */
+      footer {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 40px 24px 50px;
+        border-top: 1px solid var(--border);
+        color: var(--fg-muted);
+        font-size: 0.78rem;
+        font-weight: 300;
+      }
+
+      footer .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin-bottom: 12px;
+      }
+
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      footer a:hover {
+        color: var(--accent-light);
+      }
+
+      /* ========== Reveal Animation ========== */
+      .reveal-item {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.6s var(--ease-out),
+          transform 0.6s var(--ease-out);
+      }
+
+      .reveal-item.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ========== Responsive ========== */
+      @media (max-width: 1100px) {
+        .gallery-grid {
+          grid-template-columns: repeat(3, 1fr);
+          grid-auto-rows: 220px;
+        }
+        .gallery-grid.view-3 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .gallery-item.span-wide {
+          grid-column: span 1;
+        }
+        .gallery-item.span-big {
+          grid-column: span 1;
+        }
+      }
+
+      @media (max-width: 768px) {
+        header {
+          padding: 50px 20px 0;
+        }
+        .stats-bar {
+          gap: 24px;
+          flex-wrap: wrap;
+        }
+        .stat-number {
+          font-size: 1.4rem;
+        }
+        .toolbar {
+          padding: 12px 16px;
+        }
+        .toolbar-inner {
+          gap: 8px;
+        }
+        .search-box {
+          max-width: 100%;
+          order: -1;
+          min-width: 100%;
+        }
+        .filter-group {
+          overflow-x: auto;
+          flex-wrap: nowrap;
+          justify-content: flex-start;
+          padding-bottom: 4px;
+          scrollbar-width: none;
+        }
+        .filter-group::-webkit-scrollbar {
+          display: none;
+        }
+        .gallery-container {
+          padding: 20px 16px 30px;
+        }
+        .gallery-grid {
+          grid-template-columns: repeat(2, 1fr);
+          grid-auto-rows: 180px;
+          gap: 10px;
+        }
+        .gallery-grid.view-3,
+        .gallery-grid.view-2 {
+          grid-template-columns: repeat(2, 1fr);
+          grid-auto-rows: 180px;
+        }
+        .gallery-item.span-tall,
+        .gallery-item.span-big {
+          grid-row: span 1;
+        }
+        .gallery-item.span-wide,
+        .gallery-item.span-big {
+          grid-column: span 1;
+        }
+        .lb-top-bar {
+          padding: 0 16px;
+        }
+        .lightbox-content {
+          padding: 50px 16px 20px;
+        }
+        .lb-nav.prev {
+          left: 6px;
+        }
+        .lb-nav.next {
+          right: 6px;
+        }
+        .lb-nav {
+          width: 40px;
+          height: 40px;
+          font-size: 0.85rem;
+        }
+        .shortcuts-hint {
+          display: none;
+        }
+        .gallery-grid.view-list .gallery-item {
+          height: 100px;
+        }
+        .gallery-grid.view-list .gallery-item img {
+          width: 140px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .gallery-grid {
+          grid-template-columns: repeat(2, 1fr);
+          grid-auto-rows: 150px;
+          gap: 8px;
+        }
+        .overlay-title {
+          font-size: 0.85rem;
+        }
+        .overlay-expand {
+          width: 38px;
+          height: 38px;
+          font-size: 0.8rem;
+        }
+        .mini-btn {
+          width: 28px;
+          height: 28px;
+          font-size: 0.7rem;
+        }
+        .lb-bottom .lb-title {
+          font-size: 1.1rem;
+        }
+        .lb-thumb {
+          width: 48px;
+          height: 36px;
+        }
+        .tool-btns {
+          gap: 4px;
+        }
+        .sort-select {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="dark">
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+      <div class="loader-text">Loading Gallery</div>
+      <div class="loader-bar">
+        <div class="loader-bar-inner" id="loaderBar"></div>
+      </div>
+    </div>
+
+    <!-- Atmospheric Elements -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grain"></div>
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- Header -->
+    <header>
+      <div class="header-top">
+        <div class="header-line"></div>
+        <span class="header-tag">Curated Collection</span>
+        <div class="header-line"></div>
+      </div>
+      <h1>The <span>Gallery</span></h1>
+      <p class="subtitle">
+        A handpicked showcase of photography across landscapes, architecture,
+        nature, and urban life — crafted for those who see the world
+        differently.
+      </p>
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-number" data-count="18">0</div>
+          <div class="stat-label">Photographs</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="5">0</div>
+          <div class="stat-label">Categories</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="0" id="favCount">0</div>
+          <div class="stat-label">Favorites</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Toolbar -->
+    <nav class="toolbar" id="toolbar" aria-label="Gallery controls">
+      <div class="toolbar-inner">
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by name or category..."
+            aria-label="Search images"
+          />
+          <i class="fas fa-search"></i>
+        </div>
+        <div class="filter-group" id="filterGroup">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="landscape">Landscape</button>
+          <button class="filter-btn" data-filter="architecture">
+            Architecture
+          </button>
+          <button class="filter-btn" data-filter="nature">Nature</button>
+          <button class="filter-btn" data-filter="urban">Urban</button>
+          <button class="filter-btn" data-filter="portrait">Portrait</button>
+        </div>
+        <select class="sort-select" id="sortSelect" aria-label="Sort images">
+          <option value="default">Default</option>
+          <option value="name-asc">Name A-Z</option>
+          <option value="name-desc">Name Z-A</option>
+          <option value="category">By Category</option>
+        </select>
+        <div class="tool-btns">
+          <button
+            class="tool-btn active"
+            id="viewGrid"
+            title="Grid view"
+            aria-label="Grid view"
+          >
+            <i class="fas fa-th"></i>
+          </button>
+          <button
+            class="tool-btn"
+            id="viewList"
+            title="List view"
+            aria-label="List view"
+          >
+            <i class="fas fa-list"></i>
+          </button>
+          <button
+            class="tool-btn"
+            id="themeToggle"
+            title="Toggle theme"
+            aria-label="Toggle theme"
+          >
+            <i class="fas fa-moon"></i>
+          </button>
+          <button
+            class="tool-btn"
+            id="favFilter"
+            title="Show favorites"
+            aria-label="Show favorites"
+          >
+            <i class="fas fa-heart"></i>
+            <span class="badge" id="favBadge">0</span>
+          </button>
+          <button
+            class="tool-btn"
+            id="shortcutsBtn"
+            title="Keyboard shortcuts"
+            aria-label="Keyboard shortcuts"
+          >
+            <i class="fas fa-keyboard"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Gallery -->
+    <main class="gallery-container">
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="no-results" id="noResults">
+        <i class="fas fa-images"></i>
+        <h3>No results found</h3>
+        <p>Try adjusting your search or filter criteria</p>
+      </div>
+      <div class="gallery-info-bar">
+        <span id="galleryCounter">Showing <strong>0</strong> of 18 works</span>
+        <div class="shortcuts-hint"><span class="kbd">?</span> Shortcuts</div>
+      </div>
+    </main>
+
+    <!-- Lightbox -->
+    <div
+      class="lightbox"
+      id="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Image lightbox"
+    >
+      <div class="lightbox-content">
+        <div class="lb-top-bar">
+          <div class="lb-top-left">
+            <button
+              class="lb-action-btn"
+              id="lbLike"
+              title="Like"
+              aria-label="Like image"
+            >
+              <i class="fas fa-heart"></i>
+            </button>
+            <button
+              class="lb-action-btn"
+              id="lbDownload"
+              title="Download"
+              aria-label="Download image"
+            >
+              <i class="fas fa-download"></i>
+            </button>
+            <button
+              class="lb-action-btn"
+              id="lbZoom"
+              title="Zoom"
+              aria-label="Toggle zoom"
+            >
+              <i class="fas fa-search-plus"></i>
+            </button>
+            <button
+              class="lb-action-btn"
+              id="lbFullscreen"
+              title="Fullscreen"
+              aria-label="Toggle fullscreen"
+            >
+              <i class="fas fa-expand"></i>
+            </button>
+          </div>
+          <button
+            class="lb-action-btn"
+            id="lbClose"
+            title="Close (Esc)"
+            aria-label="Close lightbox"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <button class="lb-nav prev" id="lbPrev" aria-label="Previous image">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="lb-nav next" id="lbNext" aria-label="Next image">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        <div class="lb-img-wrapper" id="lbImgWrapper">
+          <img id="lbImage" src="" alt="" draggable="false" />
+          <div class="zoom-indicator" id="zoomIndicator">100%</div>
+        </div>
+        <div class="lb-bottom">
+          <div class="lb-cat" id="lbCat"></div>
+          <div class="lb-title" id="lbTitle"></div>
+          <div class="lb-desc" id="lbDesc"></div>
+          <div class="lb-counter" id="lbCounter"></div>
+        </div>
+        <div class="lb-thumbs" id="lbThumbs"></div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="shortcuts-modal" id="shortcutsModal">
+      <div class="shortcuts-content">
+        <h3>Keyboard Shortcuts</h3>
+        <div class="shortcut-row">
+          <span>Navigate left</span><span class="kbd">&larr;</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Navigate right</span><span class="kbd">&rarr;</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Close lightbox</span><span class="kbd">Esc</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Toggle like</span><span class="kbd">L</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Toggle zoom</span><span class="kbd">Z</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Download</span><span class="kbd">D</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Fullscreen</span><span class="kbd">F</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Toggle theme</span><span class="kbd">T</span>
+        </div>
+        <div class="shortcut-row">
+          <span>Show shortcuts</span><span class="kbd">?</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll To Top -->
+    <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">
+      <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-links">
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+        <a href="#">License</a>
+      </div>
+      <p>Crafted with precision — Image Gallery Task 1</p>
+    </footer>
+
+    <script>
+      // ==================== DATA ====================
+      const galleryData = [
+        {
+          id: 1,
+          src: "https://picsum.photos/seed/mount-dawn/800/600.jpg",
+          thumb: "https://picsum.photos/seed/mount-dawn/200/150.jpg",
+          title: "Mountain Dawn",
+          category: "landscape",
+          span: "span-tall",
+          desc: "First light breaking over alpine peaks",
+        },
+        {
+          id: 2,
+          src: "https://picsum.photos/seed/glass-tower/800/600.jpg",
+          thumb: "https://picsum.photos/seed/glass-tower/200/150.jpg",
+          title: "Glass Tower",
+          category: "architecture",
+          span: "",
+          desc: "Reflections in modern glass facades",
+        },
+        {
+          id: 3,
+          src: "https://picsum.photos/seed/autumn-leaf/800/600.jpg",
+          thumb: "https://picsum.photos/seed/autumn-leaf/200/150.jpg",
+          title: "Autumn Leaf",
+          category: "nature",
+          span: "",
+          desc: "A single leaf in golden light",
+        },
+        {
+          id: 4,
+          src: "https://picsum.photos/seed/neon-alley/800/600.jpg",
+          thumb: "https://picsum.photos/seed/neon-alley/200/150.jpg",
+          title: "Neon Alley",
+          category: "urban",
+          span: "",
+          desc: "Rain-soaked streets under neon glow",
+        },
+        {
+          id: 5,
+          src: "https://picsum.photos/seed/silent-face/800/600.jpg",
+          thumb: "https://picsum.photos/seed/silent-face/200/150.jpg",
+          title: "Silent Gaze",
+          category: "portrait",
+          span: "",
+          desc: "Contemplation in soft afternoon light",
+        },
+        {
+          id: 6,
+          src: "https://picsum.photos/seed/ocean-cliff/800/600.jpg",
+          thumb: "https://picsum.photos/seed/ocean-cliff/200/150.jpg",
+          title: "Ocean Cliffs",
+          category: "landscape",
+          span: "span-wide",
+          desc: "Where land meets the endless sea",
+        },
+        {
+          id: 7,
+          src: "https://picsum.photos/seed/brutalist/800/600.jpg",
+          thumb: "https://picsum.photos/seed/brutalist/200/150.jpg",
+          title: "Brutalist Form",
+          category: "architecture",
+          span: "span-tall",
+          desc: "Raw concrete geometry against sky",
+        },
+        {
+          id: 8,
+          src: "https://picsum.photos/seed/dew-drop/800/600.jpg",
+          thumb: "https://picsum.photos/seed/dew-drop/200/150.jpg",
+          title: "Morning Dew",
+          category: "nature",
+          span: "",
+          desc: "Microscopic world on a single petal",
+        },
+        {
+          id: 9,
+          src: "https://picsum.photos/seed/rooftop-view/800/600.jpg",
+          thumb: "https://picsum.photos/seed/rooftop-view/200/150.jpg",
+          title: "Rooftop Panorama",
+          category: "urban",
+          span: "",
+          desc: "City sprawl from above at twilight",
+        },
+        {
+          id: 10,
+          src: "https://picsum.photos/seed/shadow-port/800/600.jpg",
+          thumb: "https://picsum.photos/seed/shadow-port/200/150.jpg",
+          title: "Shadow Portrait",
+          category: "portrait",
+          span: "",
+          desc: "Dramatic interplay of light and shadow",
+        },
+        {
+          id: 11,
+          src: "https://picsum.photos/seed/desert-dune/800/600.jpg",
+          thumb: "https://picsum.photos/seed/desert-dune/200/150.jpg",
+          title: "Desert Dunes",
+          category: "landscape",
+          span: "",
+          desc: "Sculpted sand under a burning sun",
+        },
+        {
+          id: 12,
+          src: "https://picsum.photos/seed/spiral-stair/800/600.jpg",
+          thumb: "https://picsum.photos/seed/spiral-stair/200/150.jpg",
+          title: "Spiral Staircase",
+          category: "architecture",
+          span: "",
+          desc: "Descending into architectural infinity",
+        },
+        {
+          id: 13,
+          src: "https://picsum.photos/seed/wild-orchid/800/600.jpg",
+          thumb: "https://picsum.photos/seed/wild-orchid/200/150.jpg",
+          title: "Wild Orchid",
+          category: "nature",
+          span: "",
+          desc: "Delicate beauty in untamed settings",
+        },
+        {
+          id: 14,
+          src: "https://picsum.photos/seed/rain-street/800/600.jpg",
+          thumb: "https://picsum.photos/seed/rain-street/200/150.jpg",
+          title: "Rainy Streets",
+          category: "urban",
+          span: "span-wide",
+          desc: "Motion blur through a downpour",
+        },
+        {
+          id: 15,
+          src: "https://picsum.photos/seed/golden-hour/800/600.jpg",
+          thumb: "https://picsum.photos/seed/golden-hour/200/150.jpg",
+          title: "Golden Hour",
+          category: "landscape",
+          span: "",
+          desc: "Warm light painting the horizon",
+        },
+        {
+          id: 16,
+          src: "https://picsum.photos/seed/bridge-night/800/600.jpg",
+          thumb: "https://picsum.photos/seed/bridge-night/200/150.jpg",
+          title: "Bridge at Night",
+          category: "architecture",
+          span: "",
+          desc: "Steel cables glowing against darkness",
+        },
+        {
+          id: 17,
+          src: "https://picsum.photos/seed/moss-rock/800/600.jpg",
+          thumb: "https://picsum.photos/seed/moss-rock/200/150.jpg",
+          title: "Mossy Rock",
+          category: "nature",
+          span: "",
+          desc: "Ancient stone cloaked in green",
+        },
+        {
+          id: 18,
+          src: "https://picsum.photos/seed/crosswalk/800/600.jpg",
+          thumb: "https://picsum.photos/seed/crosswalk/200/150.jpg",
+          title: "Crosswalk Rush",
+          category: "urban",
+          span: "",
+          desc: "Pedestrians in rhythmic motion",
+        },
+      ];
+
+      // ==================== STATE ====================
+      let currentFilter = "all";
+      let currentSort = "default";
+      let searchQuery = "";
+      let showFavsOnly = false;
+      let favorites = new Set();
+      let filteredItems = [];
+      let lightboxIndex = 0;
+      let zoomLevel = 1;
+      let isZoomed = false;
+      let panX = 0,
+        panY = 0;
+      let isPanning = false;
+      let panStartX = 0,
+        panStartY = 0;
+
+      // ==================== DOM REFS ====================
+      const grid = document.getElementById("galleryGrid");
+      const counterEl = document.getElementById("galleryCounter");
+      const noResults = document.getElementById("noResults");
+      const lightbox = document.getElementById("lightbox");
+      const lbImage = document.getElementById("lbImage");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbCat = document.getElementById("lbCat");
+      const lbDesc = document.getElementById("lbDesc");
+      const lbCounter = document.getElementById("lbCounter");
+      const lbThumbs = document.getElementById("lbThumbs");
+      const lbImgWrapper = document.getElementById("lbImgWrapper");
+      const zoomIndicator = document.getElementById("zoomIndicator");
+      const searchInput = document.getElementById("searchInput");
+      const sortSelect = document.getElementById("sortSelect");
+      const favBadge = document.getElementById("favBadge");
+      const favCountStat = document.getElementById("favCount");
+      const toastContainer = document.getElementById("toastContainer");
+      const shortcutsModal = document.getElementById("shortcutsModal");
+      const scrollTopBtn = document.getElementById("scrollTop");
+
+      // ==================== PAGE LOADER ====================
+      let loadProgress = 0;
+      const loaderBar = document.getElementById("loaderBar");
+      const pageLoader = document.getElementById("pageLoader");
+
+      function advanceLoader(target) {
+        loadProgress = Math.max(loadProgress, target);
+        loaderBar.style.width = loadProgress + "%";
+        if (loadProgress >= 100) {
+          setTimeout(() => pageLoader.classList.add("done"), 300);
+        }
+      }
+
+      // ==================== BACKGROUND PARTICLES ====================
+      (function initParticles() {
+        const canvas = document.getElementById("bgCanvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+        let w, h;
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+
+        // Create particles
+        for (let i = 0; i < 50; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.5 + 0.3,
+            dx: (Math.random() - 0.5) * 0.3,
+            dy: (Math.random() - 0.5) * 0.3,
+            alpha: Math.random() * 0.3 + 0.05,
+          });
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          const isDark = document.body.getAttribute("data-theme") !== "light";
+          particles.forEach((p) => {
+            p.x += p.dx;
+            p.y += p.dy;
+            if (p.x < 0) p.x = w;
+            if (p.x > w) p.x = 0;
+            if (p.y < 0) p.y = h;
+            if (p.y > h) p.y = 0;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = isDark
+              ? `rgba(201,152,46,${p.alpha})`
+              : `rgba(181,133,31,${p.alpha * 0.6})`;
+            ctx.fill();
+          });
+          requestAnimationFrame(draw);
+        }
+
+        draw();
+        advanceLoader(20);
+      })();
+
+      // ==================== ANIMATED COUNTERS ====================
+      function animateCounters() {
+        document.querySelectorAll(".stat-number[data-count]").forEach((el) => {
+          const target = parseInt(el.dataset.count);
+          const duration = 1500;
+          const start = performance.now();
+
+          function tick(now) {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            // Ease out quad
+            const eased = 1 - (1 - progress) * (1 - progress);
+            el.textContent = Math.round(target * eased);
+            if (progress < 1) requestAnimationFrame(tick);
+          }
+
+          requestAnimationFrame(tick);
+        });
+      }
+
+      // ==================== FILTERING & SORTING ====================
+      function getFilteredData() {
+        let items = [...galleryData];
+
+        // Filter by category
+        if (currentFilter !== "all") {
+          items = items.filter((i) => i.category === currentFilter);
+        }
+
+        // Filter favorites
+        if (showFavsOnly) {
+          items = items.filter((i) => favorites.has(i.id));
+        }
+
+        // Search
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          items = items.filter(
+            (i) =>
+              i.title.toLowerCase().includes(q) ||
+              i.category.toLowerCase().includes(q) ||
+              i.desc.toLowerCase().includes(q),
+          );
+        }
+
+        // Sort
+        switch (currentSort) {
+          case "name-asc":
+            items.sort((a, b) => a.title.localeCompare(b.title));
+            break;
+          case "name-desc":
+            items.sort((a, b) => b.title.localeCompare(a.title));
+            break;
+          case "category":
+            items.sort(
+              (a, b) =>
+                a.category.localeCompare(b.category) ||
+                a.title.localeCompare(b.title),
+            );
+            break;
+        }
+
+        return items;
+      }
+
+      // ==================== RENDER GALLERY ====================
+      function renderGallery() {
+        filteredItems = getFilteredData();
+        grid.innerHTML = "";
+
+        if (filteredItems.length === 0) {
+          noResults.classList.add("show");
+        } else {
+          noResults.classList.remove("show");
+        }
+
+        filteredItems.forEach((item, i) => {
+          const div = document.createElement("div");
+          const isListView = grid.classList.contains("view-list");
+          div.className =
+            "gallery-item reveal-item skeleton" +
+            (item.span && !isListView ? " " + item.span : "");
+          div.setAttribute("data-id", item.id);
+          div.setAttribute("data-index", i);
+          div.setAttribute("tabindex", "0");
+          div.setAttribute("role", "button");
+          div.setAttribute("aria-label", "View " + item.title);
+
+          const isLiked = favorites.has(item.id);
+
+          div.innerHTML = `
+      <img src="${item.src}" alt="${item.title}" loading="lazy">
+      <div class="item-overlay">
+        <div class="top-row">
+          <button class="mini-btn like-btn ${isLiked ? "liked" : ""}" data-id="${item.id}" title="Like" aria-label="Like ${item.title}">
+            <i class="fas fa-heart"></i>
+          </button>
+          <button class="mini-btn info-btn" data-id="${item.id}" title="Info" aria-label="Image info">
+            <i class="fas fa-info"></i>
+          </button>
+        </div>
+        <div class="bottom-row">
+          <div class="overlay-cat">${item.category}</div>
+          <div class="overlay-title">${item.title}</div>
+        </div>
+        <div class="overlay-expand"><i class="fas fa-expand"></i></div>
+      </div>
+      <div class="item-meta">
+        <div class="meta-cat">${item.category}</div>
+        <div class="meta-title">${item.title}</div>
+        <div class="meta-desc">${item.desc}</div>
+        <div class="meta-bottom">
+          <span><i class="fas fa-heart"></i> ${isLiked ? "Liked" : "Like"}</span>
+          <span><i class="fas fa-eye"></i> View</span>
+        </div>
+      </div>
+    `;
+
+          // Click to open lightbox (but not on like/info buttons)
+          div.addEventListener("click", (e) => {
+            if (e.target.closest(".like-btn") || e.target.closest(".info-btn"))
+              return;
+            openLightbox(i);
+          });
+
+          div.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openLightbox(i);
+            }
+          });
+
+          // Like button
+          div.querySelector(".like-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleFavorite(item.id);
+          });
+
+          // Info button - open lightbox
+          div.querySelector(".info-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            openLightbox(i);
+          });
+
+          // Remove skeleton when loaded
+          const img = div.querySelector("img");
+          img.addEventListener("load", () => div.classList.remove("skeleton"));
+          img.addEventListener("error", () => div.classList.remove("skeleton"));
+
+          grid.appendChild(div);
+        });
+
+        // Update counter
+        counterEl.innerHTML = `Showing <strong>${filteredItems.length}</strong> of ${galleryData.length} works`;
+
+        // Staggered reveal
+        requestAnimationFrame(() => {
+          grid.querySelectorAll(".reveal-item").forEach((el, i) => {
+            setTimeout(() => el.classList.add("visible"), i * 50);
+          });
+        });
+
+        advanceLoader(80);
+      }
+
+      // ==================== FAVORITES ====================
+      function toggleFavorite(id) {
+        if (favorites.has(id)) {
+          favorites.delete(id);
+          showToast(
+            '<i class="fas fa-heart-broken"></i> Removed from favorites',
+          );
+        } else {
+          favorites.add(id);
+          showToast('<i class="fas fa-heart"></i> Added to favorites');
+        }
+        updateFavUI();
+        // Update like buttons in grid
+        grid.querySelectorAll(".like-btn").forEach((btn) => {
+          const btnId = parseInt(btn.dataset.id);
+          if (favorites.has(btnId)) {
+            btn.classList.add("liked");
+          } else {
+            btn.classList.remove("liked");
+          }
+        });
+        // Update list view meta
+        grid
+          .querySelectorAll(".item-meta .meta-bottom span:first-child")
+          .forEach((span) => {
+            const item = grid.closest(".gallery-item");
+            // Simplified: just re-render if in fav filter mode
+          });
+
+        // Re-render if filtering favorites
+        if (showFavsOnly) renderGallery();
+      }
+
+      function updateFavUI() {
+        const count = favorites.size;
+        favBadge.textContent = count;
+        favBadge.classList.toggle("visible", count > 0);
+        favCountStat.textContent = count;
+        favCountStat.dataset.count = count;
+      }
+
+      // ==================== LIGHTBOX ====================
+      function openLightbox(index) {
+        lightboxIndex = index;
+        resetZoom();
+        updateLightbox();
+        lightbox.classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("active");
+        document.body.style.overflow = "";
+        resetZoom();
+      }
+
+      function updateLightbox() {
+        const item = filteredItems[lightboxIndex];
+        if (!item) return;
+
+        lbImage.classList.add("loading");
+        lbImage.src = item.src;
+        lbImage.alt = item.title;
+        lbImage.onload = () => lbImage.classList.remove("loading");
+
+        lbTitle.textContent = item.title;
+        lbCat.textContent = item.category;
+        lbDesc.textContent = item.desc;
+        lbCounter.textContent = `${lightboxIndex + 1}  /  ${filteredItems.length}`;
+
+        // Update like button state
+        const lbLikeBtn = document.getElementById("lbLike");
+        lbLikeBtn.classList.toggle("liked", favorites.has(item.id));
+
+        // Build thumbnails
+        lbThumbs.innerHTML = "";
+        filteredItems.forEach((t, ti) => {
+          const div = document.createElement("div");
+          div.className = "lb-thumb" + (ti === lightboxIndex ? " active" : "");
+          div.innerHTML = `<img src="${t.thumb}" alt="${t.title}">`;
+          div.addEventListener("click", () => {
+            lightboxIndex = ti;
+            resetZoom();
+            updateLightbox();
+          });
+          lbThumbs.appendChild(div);
+        });
+
+        // Scroll active thumb into view
+        const activeThumb = lbThumbs.querySelector(".lb-thumb.active");
+        if (activeThumb)
+          activeThumb.scrollIntoView({
+            behavior: "smooth",
+            inline: "center",
+            block: "nearest",
+          });
+      }
+
+      function lightboxNav(dir) {
+        lightboxIndex =
+          (lightboxIndex + dir + filteredItems.length) % filteredItems.length;
+        resetZoom();
+        updateLightbox();
+      }
+
+      // ==================== ZOOM ====================
+      function resetZoom() {
+        zoomLevel = 1;
+        isZoomed = false;
+        panX = 0;
+        panY = 0;
+        lbImage.style.transform = "scale(1) translate(0px, 0px)";
+        zoomIndicator.classList.remove("show");
+        document.getElementById("lbZoom").querySelector("i").className =
+          "fas fa-search-plus";
+      }
+
+      function toggleZoom() {
+        if (isZoomed) {
+          resetZoom();
+        } else {
+          zoomLevel = 2;
+          isZoomed = true;
+          panX = 0;
+          panY = 0;
+          lbImage.style.transform = `scale(${zoomLevel}) translate(${panX}px, ${panY}px)`;
+          zoomIndicator.textContent = "200%";
+          zoomIndicator.classList.add("show");
+          document.getElementById("lbZoom").querySelector("i").className =
+            "fas fa-search-minus";
+          showToast(
+            '<i class="fas fa-search-plus"></i> Zoomed in — drag to pan',
+          );
+        }
+      }
+
+      // Pan support
+      lbImgWrapper.addEventListener("mousedown", (e) => {
+        if (!isZoomed) return;
+        isPanning = true;
+        panStartX = e.clientX - panX;
+        panStartY = e.clientY - panY;
+        e.preventDefault();
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isPanning) return;
+        panX = e.clientX - panStartX;
+        panY = e.clientY - panStartY;
+        lbImage.style.transform = `scale(${zoomLevel}) translate(${panX}px, ${panY}px)`;
+      });
+
+      window.addEventListener("mouseup", () => {
+        isPanning = false;
+      });
+
+      // Scroll to zoom
+      lbImgWrapper.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const delta = e.deltaY > 0 ? -0.3 : 0.3;
+          zoomLevel = Math.max(1, Math.min(4, zoomLevel + delta));
+          isZoomed = zoomLevel > 1;
+          lbImage.style.transform = `scale(${zoomLevel}) translate(${panX}px, ${panY}px)`;
+          zoomIndicator.textContent = Math.round(zoomLevel * 100) + "%";
+          zoomIndicator.classList.add("show");
+          clearTimeout(zoomIndicator._hideTimer);
+          zoomIndicator._hideTimer = setTimeout(() => {
+            if (zoomLevel <= 1) zoomIndicator.classList.remove("show");
+          }, 1500);
+          document.getElementById("lbZoom").querySelector("i").className =
+            isZoomed ? "fas fa-search-minus" : "fas fa-search-plus";
+        },
+        { passive: false },
+      );
+
+      // Touch pan
+      let touchStartX = 0,
+        touchStartY = 0,
+        touchPanStartX = 0,
+        touchPanStartY = 0;
+      lbImgWrapper.addEventListener(
+        "touchstart",
+        (e) => {
+          if (isZoomed && e.touches.length === 1) {
+            isPanning = true;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchPanStartX = panX;
+            touchPanStartY = panY;
+          } else {
+            touchStartX = e.touches[0].clientX;
+          }
+        },
+        { passive: true },
+      );
+
+      lbImgWrapper.addEventListener(
+        "touchmove",
+        (e) => {
+          if (isPanning && isZoomed) {
+            panX = touchPanStartX + (e.touches[0].clientX - touchStartX);
+            panY = touchPanStartY + (e.touches[0].clientY - touchStartY);
+            lbImage.style.transform = `scale(${zoomLevel}) translate(${panX}px, ${panY}px)`;
+          }
+        },
+        { passive: true },
+      );
+
+      lbImgWrapper.addEventListener("touchend", (e) => {
+        if (isPanning && isZoomed) {
+          isPanning = false;
+          return;
+        }
+        // Swipe navigation (only when not zoomed)
+        if (!isZoomed && e.changedTouches.length) {
+          const diff = touchStartX - e.changedTouches[0].clientX;
+          if (Math.abs(diff) > 50) lightboxNav(diff > 0 ? 1 : -1);
+        }
+        isPanning = false;
+      });
+
+      // Lightbox event listeners
+      document
+        .getElementById("lbClose")
+        .addEventListener("click", closeLightbox);
+      document
+        .getElementById("lbPrev")
+        .addEventListener("click", () => lightboxNav(-1));
+      document
+        .getElementById("lbNext")
+        .addEventListener("click", () => lightboxNav(1));
+      document.getElementById("lbLike").addEventListener("click", () => {
+        const item = filteredItems[lightboxIndex];
+        if (item) toggleFavorite(item.id);
+      });
+      document.getElementById("lbDownload").addEventListener("click", () => {
+        const item = filteredItems[lightboxIndex];
+        if (item) {
+          const a = document.createElement("a");
+          a.href = item.src;
+          a.download = item.title.replace(/\s+/g, "_") + ".jpg";
+          a.target = "_blank";
+          a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('<i class="fas fa-download"></i> Download started');
+        }
+      });
+      document.getElementById("lbZoom").addEventListener("click", toggleZoom);
+      document.getElementById("lbFullscreen").addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          lightbox.requestFullscreen().catch(() => {});
+          showToast('<i class="fas fa-expand"></i> Entered fullscreen');
+        } else {
+          document.exitFullscreen();
+        }
+      });
+
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      // ==================== FILTER BUTTONS ====================
+      document.getElementById("filterGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".filter-btn");
+        if (!btn || btn.dataset.filter === currentFilter) return;
+
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+
+        grid.querySelectorAll(".gallery-item").forEach((el) => {
+          el.style.opacity = "0";
+          el.style.transform = "scale(0.9)";
+        });
+
+        setTimeout(() => renderGallery(), 250);
+        showToast(
+          `<i class="fas fa-filter"></i> ${currentFilter === "all" ? "All Works" : currentFilter.charAt(0).toUpperCase() + currentFilter.slice(1)}`,
+        );
+      });
+
+      // ==================== SEARCH ====================
+      let searchDebounce = null;
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          searchQuery = searchInput.value;
+          renderGallery();
+        }, 300);
+      });
+
+      // ==================== SORT ====================
+      sortSelect.addEventListener("change", () => {
+        currentSort = sortSelect.value;
+        renderGallery();
+        showToast(
+          `<i class="fas fa-sort"></i> Sorted: ${sortSelect.options[sortSelect.selectedIndex].text}`,
+        );
+      });
+
+      // ==================== VIEW TOGGLE ====================
+      document.getElementById("viewGrid").addEventListener("click", () => {
+        grid.classList.remove("view-list", "view-2", "view-3");
+        document.getElementById("viewGrid").classList.add("active");
+        document.getElementById("viewList").classList.remove("active");
+        renderGallery();
+      });
+
+      document.getElementById("viewList").addEventListener("click", () => {
+        grid.classList.add("view-list");
+        grid.classList.remove("view-2", "view-3");
+        document.getElementById("viewList").classList.add("active");
+        document.getElementById("viewGrid").classList.remove("active");
+        renderGallery();
+      });
+
+      // ==================== THEME TOGGLE ====================
+      document
+        .getElementById("themeToggle")
+        .addEventListener("click", toggleTheme);
+
+      function toggleTheme() {
+        const body = document.body;
+        const isDark = body.getAttribute("data-theme") === "dark";
+        body.setAttribute("data-theme", isDark ? "light" : "dark");
+        const icon = document.getElementById("themeToggle").querySelector("i");
+        icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+        showToast(
+          `<i class="fas fa-${isDark ? "sun" : "moon"}"></i> ${isDark ? "Light" : "Dark"} mode`,
+        );
+      }
+
+      // ==================== FAVORITES FILTER ====================
+      document.getElementById("favFilter").addEventListener("click", () => {
+        showFavsOnly = !showFavsOnly;
+        document
+          .getElementById("favFilter")
+          .classList.toggle("active", showFavsOnly);
+        renderGallery();
+        showToast(
+          showFavsOnly
+            ? '<i class="fas fa-heart"></i> Showing favorites only'
+            : '<i class="fas fa-images"></i> Showing all images',
+        );
+      });
+
+      // ==================== SHORTCUTS MODAL ====================
+      document.getElementById("shortcutsBtn").addEventListener("click", () => {
+        shortcutsModal.classList.toggle("active");
+      });
+
+      shortcutsModal.addEventListener("click", (e) => {
+        if (e.target === shortcutsModal)
+          shortcutsModal.classList.remove("active");
+      });
+
+      // ==================== KEYBOARD SHORTCUTS ====================
+      document.addEventListener("keydown", (e) => {
+        // Shortcuts modal toggle
+        if (e.key === "?") {
+          e.preventDefault();
+          shortcutsModal.classList.toggle("active");
+          return;
+        }
+
+        // Close shortcuts modal
+        if (shortcutsModal.classList.contains("active")) {
+          if (e.key === "Escape") shortcutsModal.classList.remove("active");
+          return;
+        }
+
+        // Theme toggle
+        if (e.key === "t" || e.key === "T") {
+          if (
+            !lightbox.classList.contains("active") &&
+            document.activeElement !== searchInput
+          ) {
+            toggleTheme();
+            return;
+          }
+        }
+
+        // Lightbox shortcuts
+        if (!lightbox.classList.contains("active")) return;
+
+        switch (e.key) {
+          case "Escape":
+            closeLightbox();
+            break;
+          case "ArrowLeft":
+            lightboxNav(-1);
+            break;
+          case "ArrowRight":
+            lightboxNav(1);
+            break;
+          case "l":
+          case "L":
+            const item = filteredItems[lightboxIndex];
+            if (item) toggleFavorite(item.id);
+            break;
+          case "z":
+          case "Z":
+            toggleZoom();
+            break;
+          case "d":
+          case "D":
+            document.getElementById("lbDownload").click();
+            break;
+          case "f":
+          case "F":
+            document.getElementById("lbFullscreen").click();
+            break;
+        }
+      });
+
+      // ==================== SCROLL TO TOP ====================
+      window.addEventListener("scroll", () => {
+        scrollTopBtn.classList.toggle("show", window.scrollY > 400);
+      });
+
+      scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // ==================== TOAST ====================
+      function showToast(html) {
+        const el = document.createElement("div");
+        el.className = "toast-msg";
+        el.innerHTML = html;
+        toastContainer.appendChild(el);
+
+        requestAnimationFrame(() => el.classList.add("show"));
+
+        setTimeout(() => {
+          el.classList.remove("show");
+          setTimeout(() => el.remove(), 400);
+        }, 2200);
+      }
+
+      // ==================== INIT ====================
+      window.addEventListener("load", () => {
+        advanceLoader(100);
+        animateCounters();
+        renderGallery();
+        // Mark all images loaded after a short delay for those already cached
+        setTimeout(() => {
+          grid
+            .querySelectorAll(".skeleton")
+            .forEach((el) => el.classList.remove("skeleton"));
+        }, 2000);
+      });
+    </script>
+  </body>
+</html>
